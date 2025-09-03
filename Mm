@@ -1,0 +1,96 @@
+const canvas = document.getElementById("starfield");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// 🌟 Frases románticas
+const phrases = [
+  "Te amo 💖",
+  "Eres mi vida 🌙",
+  "Me encantas ✨",
+  "Eres preciosa 🌸",
+  "Amor de mi vida ❤️"
+];
+
+// Guardamos estrellas y frases
+const stars = [];
+const shootingStars = [];
+
+// Crear estrellas aleatorias
+for (let i = 0; i < 200; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 2,
+    speed: Math.random() * 0.5
+  });
+}
+
+// Crear frases flotando
+const textItems = phrases.map((text) => ({
+  text,
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  speed: 0.3 + Math.random() * 0.5
+}));
+
+// Animar
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Fondo
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Dibujar estrellas
+  ctx.fillStyle = "white";
+  stars.forEach((star) => {
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    star.y += star.speed;
+    if (star.y > canvas.height) star.y = 0;
+  });
+
+  // Dibujar frases
+  ctx.fillStyle = "yellow";
+  ctx.font = "24px Comic Sans MS";
+  textItems.forEach((item) => {
+    ctx.fillText(item.text, item.x, item.y);
+    item.y += item.speed;
+    if (item.y > canvas.height) {
+      item.y = 0;
+      item.x = Math.random() * canvas.width;
+    }
+  });
+
+  // Estrellas fugaces
+  if (Math.random() < 0.02) {
+    shootingStars.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      length: Math.random() * 80 + 10,
+      speed: Math.random() * 10 + 6
+    });
+  }
+
+  ctx.strokeStyle = "white";
+  shootingStars.forEach((star, i) => {
+    ctx.beginPath();
+    ctx.moveTo(star.x, star.y);
+    ctx.lineTo(star.x - star.length, star.y + star.length);
+    ctx.stroke();
+
+    star.x += star.speed;
+    star.y += star.speed;
+
+    if (star.y > canvas.height) shootingStars.splice(i, 1);
+  });
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+
